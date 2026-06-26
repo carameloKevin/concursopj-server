@@ -25,6 +25,49 @@ npm install
 
 ---
 
+## Configuracion
+
+El servidor lee su configuracion desde un archivo `.env` en la raiz del proyecto. Este archivo no se incluye en el repositorio (esta en `.gitignore`), asi que hay que crearlo manualmente antes de ejecutar el servidor.
+
+### Crear el archivo `.env`
+
+Desde la raiz del proyecto (`mev-server`), crea el archivo con las variables de entorno para desarrollo local.
+
+**Opcion 1 — desde la terminal (Linux, macOS o Git Bash en Windows):**
+
+```bash
+cat > .env << 'EOF'
+PORT=9100
+NODE_ENV=development
+EOF
+```
+
+**Opcion 2 — manualmente:** crea un archivo llamado `.env` en la raiz del proyecto y copia el siguiente contenido:
+
+```env
+PORT=9100
+NODE_ENV=development
+```
+
+### Valores para desarrollo local
+
+| Variable | Valor local | Descripcion |
+|----------|-------------|-------------|
+| `PORT` | `9100` | Puerto en el que escucha el servidor (`http://localhost:9100`) |
+| `NODE_ENV` | `development` | Entorno de ejecucion |
+
+Los scripts `dev`, `start` y `start:dev` cargan automaticamente este archivo mediante `--env-file=.env`.
+
+Si tambien vas a levantar el frontend, crea un `.env` equivalente en el repositorio del cliente (`mev-client`) con:
+
+```env
+VITE_SERVER_URL=http://localhost:9100
+```
+
+Ese valor debe coincidir con el `PORT` del backend.
+
+---
+
 ## Inicializar la base de datos
 
 Antes de arrancar el servidor por primera vez, hay que crear la base de datos SQLite con el esquema y los datos de demostracion:
@@ -65,13 +108,22 @@ npm run dev
 El servidor queda disponible en:
 
 ```
-http://localhost:9101
+http://localhost:9100
 ```
 
 Documentacion Swagger:
 
 ```
-http://localhost:9101/documentation
+http://localhost:9100/documentation
+```
+
+### Modo produccion (compilado)
+
+Para ejecutar la version compilada con PM2:
+
+```bash
+npm run build:ts
+npm run start
 ```
 
 ---
@@ -80,13 +132,14 @@ http://localhost:9101/documentation
 
 1. En este repositorio (`mev-server`):
    - `npm install`
+   - Configurar `.env` con `PORT=9100`
    - `npm run db:seed`
    - `npm run dev`
 2. En el repositorio del cliente (`mev-client`):
    - `npm install`
-   - Verificar que `serverUrl` en `src/config/config.ts` apunte a `http://localhost:9101`
+   - Configurar `.env` con `VITE_SERVER_URL=http://localhost:9100`
    - `npm run dev`
-3. Abrir en el navegador: `http://localhost:9001/mev-client`
+3. Abrir en el navegador: `http://localhost:9000/mev-client`
 
 ---
 
@@ -123,11 +176,12 @@ Al iniciar el servidor, `database.config.ts` intenta crear las tablas e insertar
 
 | Script | Descripcion |
 |--------|-------------|
-| `npm run dev` | Servidor en modo desarrollo |
+| `npm run dev` | Servidor en modo desarrollo (carga `.env`) |
 | `npm run db:seed` | Inicializa o regenera la base de datos |
 | `npm run build` | Compila el proyecto con Babel |
 | `npm run build:ts` | Compila con SWC para produccion |
-| `npm run start:prod` | Ejecuta la version compilada |
+| `npm run start` | Ejecuta la version compilada con PM2 (requiere `build:ts` y `.env`) |
+| `npm run start:prod` | Ejecuta la version compilada con variables de `dist/.env.prod` |
 
 ---
 
@@ -135,6 +189,7 @@ Al iniciar el servidor, `database.config.ts` intenta crear las tablas e insertar
 
 ```
 mev-server/
+├── .env
 ├── src/
 │   ├── config/
 │   │   └── knexMev.ts

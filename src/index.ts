@@ -22,7 +22,7 @@ class ServerMev {
   private readonly knexDB: any;
   constructor() {
     this.app = express();
-    this.port =  "9101";
+    this.port = process.env.PORT ?? "9100";
     this.envRoutes =   "routes.ts";
     this.knexDB = dbMev;
     //incio los Middlewares
